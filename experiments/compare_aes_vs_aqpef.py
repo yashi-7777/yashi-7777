@@ -42,6 +42,7 @@ def main():
     vqc = VQCKeyGenerator()
     aq = AQPEFEncryptionEngine(QuantumPaddingLayer(), QAOAMultiObjectiveOptimizer(), vqc)
     aes = {m: AQPEFAesEngine(vqc, m) for m in ['CTR', 'CBC', 'GCM', 'ECB']}
+    aes.update({'PERM+' + m: AQPEFAesEngine(vqc, m, use_perm=True) for m in ['CTR', 'CBC', 'GCM']})
     for name, im in imgs.items():
         r = {'plain_entropy': entropy(im), 'plain_corr': corr(im)}
         # original AQPEF
@@ -69,7 +70,7 @@ def main():
             n, u = npcr_uaci(c, p2['encrypted_image'])
             # differential with fresh nonce (what real use looks like)
             p3 = eng.encrypt(flip(im, (S//2, S//2)), key); n3, u3 = npcr_uaci(c, p3['encrypted_image'])
-            r['AES_' + m] = dict(entropy=entropy(c), corr=corr(c), chi2=chi2(c)[0], chi2_p=chi2(c)[1],
+            r['AES_' + m if not m.startswith('PERM') else 'SORTPERM_AES_' + m[5:]] = dict(entropy=entropy(c), corr=corr(c), chi2=chi2(c)[0], chi2_p=chi2(c)[1],
                                  NPCR_same_nonce=n, UACI_same_nonce=u, NPCR_fresh_nonce=n3, UACI_fresh_nonce=u3,
                                  time_s=p['time_s'], exact_decrypt=bool(ok))
         res[name] = r; print(name, 'done', flush=True)

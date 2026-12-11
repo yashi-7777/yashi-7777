@@ -11,16 +11,31 @@ from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
 
 
+def sort_permutation(key: bytes, n: int) -> np.ndarray:
+    """Sort-permutation: logistic-map orbit seeded from the C3 key, argsort gives the permutation."""
+    x = (int.from_bytes(key[:8], 'big') / 2**64) * 0.98 + 0.01
+    r = 3.99
+    for _ in range(1000):          # burn-in
+        x = r * x * (1 - x)
+    orbit = np.empty(n)
+    for i in range(n):
+        x = r * x * (1 - x); orbit[i] = x
+    return np.argsort(orbit, kind='stable')
+
+
 class AQPEFAesEngine:
-    def __init__(self, vqc_key_gen, mode='CTR'):
+    def __init__(self, vqc_key_gen, mode='CTR', use_perm=False):
         assert mode in ('CTR', 'CBC', 'GCM', 'ECB')
-        self.vqc, self.mode = vqc_key_gen, mode
+        self.vqc, self.mode, self.use_perm = vqc_key_gen, mode, use_perm
 
     def derive_key(self, gamma=1.0, beta=0.5, vqc_mode='HIGH'):
         return self.vqc.generate_key(gamma, beta, vqc_mode)['key_bytes']
 
     def encrypt(self, image, key, nonce=None):
-        raw = np.ascontiguousarray(image, dtype=np.uint8).tobytes()
+        flat = np.ascontiguousarray(image, dtype=np.uint8).ravel()
+        if self.use_perm:
+            flat = flat[sort_permutation(key, flat.size)]
+        raw = flat.tobytes()
         t0 = time.perf_counter(); tag = b''
         if self.mode == 'CTR':
             nonce = nonce or os.urandom(8)
@@ -49,4 +64,7 @@ class AQPEFAesEngine:
             raw = unpad(AES.new(key, AES.MODE_CBC, iv=nonce).decrypt(ct), 16)
         else:
             raw = unpad(AES.new(key, AES.MODE_ECB).decrypt(ct), 16)
-        return np.frombuffer(raw, dtype=np.uint8).reshape(shape).copy()
+        flat = np.frombuffer(raw, dtype=np.uint8)
+        if self.use_perm:
+            out = np.empty_like(flat); out[sort_permutation(key, flat.size)] = flat; flat = out
+        return flat.reshape(shape).copy()
