@@ -27,3 +27,6 @@ Data: 4 real images bundled with scikit-image (camera, astronaut, coffee, chelse
   - Stays ~0: plain CTR, GCM, OFB, ChaCha20, Salsa20 (stream ciphers, no diffusion with fixed nonce).
   - ~46%: CBC, CFB, 3DES-CBC, double AES (forward-only diffusion).
 - Caveat: NPCR for stream ciphers is only low because the test fixes the nonce. With a fresh nonce they all give ~99.6%. The chain-diffusion layers are keyless and add no secrecy, they only raise the NPCR number.
+
+## 512x512 standard images (results/explore_post_aes_512.md)
+Lena, Baboon, Fruits(peppers-like, centre-cropped), Cameraman, grayscale 512x512, via `experiments/real_images.py` (downloads from public GitHub mirrors; NOT the original USC-SIPI TIFFs; baboon/fruits are JPEG-sourced). Same conclusions as 128x128: NIST-lite and entropy (7.9993) identical across algorithms; NPCR/UACI ideal (99.6/33.46) only for SIV / plaintext-hash nonce / 2-pass CBC. Chain layers are not stable (ADD chain 89.7%, XOR chain UACI 0.15), so they are not recommended. Original AQPEF (perm+XOR) was not rerun at 512 (about 10 s at 128x128 in Python).

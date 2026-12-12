@@ -8,7 +8,8 @@ from Crypto.Util.Padding import pad
 from src.vqc_key_generator import VQCKeyGenerator
 from src.aes_engine import sort_permutation
 from src.nist_lite import run_all
-from experiments.compare_aes_vs_aqpef import load, entropy, corr, npcr_uaci
+from experiments.compare_aes_vs_aqpef import entropy, corr, npcr_uaci
+from experiments.real_images import load_real as load
 
 def H(*a): return hashlib.sha256(b''.join(a)).digest()
 FIXED = b'\x00' * 16
@@ -59,7 +60,7 @@ def enc_img(name, fn, key, img):
     return out.reshape(img.shape)
 
 def main():
-    imgs = load(); vqc = VQCKeyGenerator(); rows = {}
+    imgs = load(512); vqc = VQCKeyGenerator(); rows = {}
     keys = {n: vqc.generate_key(1.7, 0.6, 'HIGH')['key_bytes'] for n in imgs}
     S = next(iter(imgs.values())).shape[0]
     pos = [(10, 10), (40, 90), (S//2, S//2), (100, 20), (S-2, S-2)]
@@ -74,10 +75,10 @@ def main():
             rows.setdefault(a, []).append(dict(img=n, entropy=entropy(c), corr=corr(c), NPCR=float(np.mean(nn)), UACI=float(np.mean(uu)),
                                                nist_pass=sum(v >= 0.01 for v in nist.values()), nist_total=len(nist), nist=nist))
         print(n, 'done', flush=True)
-    os.makedirs('results', exist_ok=True); json.dump(rows, open('results/explore_post_aes.json', 'w'), indent=1)
+    os.makedirs('results', exist_ok=True); json.dump(rows, open('results/explore_post_aes_512.json', 'w'), indent=1)
     L = ['| Algorithm | Entropy | Corr | NPCR % | UACI % | NIST-lite pass (of 32) |', '|---|---|---|---|---|---|']
     for a, r in sorted(rows.items(), key=lambda kv: -np.mean([x['NPCR'] for x in kv[1]])):
         L.append(f"| {a} | {np.mean([x['entropy'] for x in r]):.4f} | {np.mean([x['corr'] for x in r]):+.4f} | {np.mean([x['NPCR'] for x in r]):.2f} | {np.mean([x['UACI'] for x in r]):.2f} | {sum(x['nist_pass'] for x in r)}/{sum(x['nist_total'] for x in r)} |")
-    open('results/explore_post_aes.md', 'w').write('\n'.join(L)); print('\n'.join(L))
+    open('results/explore_post_aes_512.md', 'w').write('\n'.join(L)); print('\n'.join(L))
 if __name__ == '__main__':
     main()
