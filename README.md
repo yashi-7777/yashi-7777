@@ -18,3 +18,12 @@ Data: 4 real images bundled with scikit-image (camera, astronaut, coffee, chelse
 
 ## Sort-permutation + AES (added)
 `AQPEFAesEngine(vqc, mode, use_perm=True)`: C3 key -> logistic-map orbit -> argsort permutation of pixels -> AES (CTR/CBC/GCM). Decryption is exact (all images). Results: entropy, correlation, chi-square are the same as AES alone (no gain). With the same key+nonce, NPCR is ~0.01% for CTR/GCM (permutation moves the changed pixel but still only 1 pixel changes) and ~37% for CBC (lower than plain CBC ~49%, because the changed pixel lands at a random position and CBC only spreads forward). With a fresh nonce all give ~99.6%. So the permutation adds no measurable security over AES; a real cipher already hides the pixels. It is only useful for keeping the "sort permutation" novelty claim.
+
+## All post-C3 algorithms tried (results/explore_post_aes.md)
+`python experiments/explore_post_aes.py` - 18 variants, 4 real images, same key + same nonce, 1-pixel change at 5 positions, own 8-test NIST subset (`src/nist_lite.py`, not the official suite).
+- NIST/entropy/correlation: every AES/ChaCha/Salsa variant passes about equally. Differences like 28/32 vs 32/32 are random noise (one key, 4 images), not real improvement. No layer after AES makes the ciphertext "more random", it is already random.
+- NPCR/UACI: only NPCR is a real differentiator. Ideal ~99.6 / 33.46.
+  - Reaches ideal: AES-SIV, nonce = hash(plaintext) (AES-CTR or ChaCha20), AES-CBC 2-pass, AES-CTR/CBC + forward-backward ADD/XOR chain (the chain layers overshoot, 99.8 / UACI 35.4-35.8).
+  - Stays ~0: plain CTR, GCM, OFB, ChaCha20, Salsa20 (stream ciphers, no diffusion with fixed nonce).
+  - ~46%: CBC, CFB, 3DES-CBC, double AES (forward-only diffusion).
+- Caveat: NPCR for stream ciphers is only low because the test fixes the nonce. With a fresh nonce they all give ~99.6%. The chain-diffusion layers are keyless and add no secrecy, they only raise the NPCR number.
