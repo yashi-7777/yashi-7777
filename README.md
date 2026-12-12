@@ -30,3 +30,10 @@ Data: 4 real images bundled with scikit-image (camera, astronaut, coffee, chelse
 
 ## 512x512 standard images (results/explore_post_aes_512.md)
 Lena, Baboon, Fruits(peppers-like, centre-cropped), Cameraman, grayscale 512x512, via `experiments/real_images.py` (downloads from public GitHub mirrors; NOT the original USC-SIPI TIFFs; baboon/fruits are JPEG-sourced). Same conclusions as 128x128: NIST-lite and entropy (7.9993) identical across algorithms; NPCR/UACI ideal (99.6/33.46) only for SIV / plaintext-hash nonce / 2-pass CBC. Chain layers are not stable (ADD chain 89.7%, XOR chain UACI 0.15), so they are not recommended. Original AQPEF (perm+XOR) was not rerun at 512 (about 10 s at 128x128 in Python).
+
+## Transforms BEFORE AES (results/explore_pre_aes_512.md)
+`python experiments/explore_pre_aes.py`: 13 pre-transforms (sort-perm with logistic/tent/Henon, Arnold cat map, row+col shuffle, bit-level perm, S-box, keyed XOR, keyed ADD-chain, and combos) x AES-ECB/CBC/CTR(nonce=H(plain)), 512x512 Lena/Baboon/Fruits/Cameraman, all inverses verified exact.
+- Entropy, chi-square, correlation, NIST-lite: identical to "no pre-transform" (31-32/32 everywhere; 31 vs 32 is noise). Nothing improves.
+- NPCR/UACI: depends only on the AES mode. CTR(nonce=H(plain)) = 99.6/33.47 with or without pre-transform. CBC ~46-60% (random scatter depending on where the changed pixel lands; bit-perm gives 60%). ECB ~0 unless a keyed diffusion layer (ADD-chain) is placed before it (then ~49%, same as CBC).
+- Statistical tests cannot see ECB's weakness on natural images, so ECB "passing" here does not make it safe (identical plaintext blocks give identical ciphertext blocks).
+- Conclusion: pre-AES permutation/substitution adds no measurable gain. A keyed diffusion layer only matters if you use a weak mode. Keep it only as a design/novelty choice, not for better numbers.
