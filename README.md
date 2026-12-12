@@ -37,3 +37,7 @@ Lena, Baboon, Fruits(peppers-like, centre-cropped), Cameraman, grayscale 512x512
 - NPCR/UACI: depends only on the AES mode. CTR(nonce=H(plain)) = 99.6/33.47 with or without pre-transform. CBC ~46-60% (random scatter depending on where the changed pixel lands; bit-perm gives 60%). ECB ~0 unless a keyed diffusion layer (ADD-chain) is placed before it (then ~49%, same as CBC).
 - Statistical tests cannot see ECB's weakness on natural images, so ECB "passing" here does not make it safe (identical plaintext blocks give identical ciphertext blocks).
 - Conclusion: pre-AES permutation/substitution adds no measurable gain. A keyed diffusion layer only matters if you use a weak mode. Keep it only as a design/novelty choice, not for better numbers.
+
+## Full pipeline: C1 quantum padding -> C3 key -> sort-perm -> AES-SIV (results/full_pipeline_512.md)
+`src/aqpef_aes_pipeline.py`, `python experiments/full_pipeline_test.py 512`. Lena/Baboon/Fruits/Cameraman 512x512, exact decryption on all, SIV tag verifies integrity.
+All four configs (SIV only, +perm, +padding, +padding+perm) give the same entropy 7.999, NPCR 99.61, UACI 33.46, NIST-lite 32/32. Padding adds +32 px per side (cipher image 544x544, +12.8% data) and ~0.5 s (Bell circuits simulated in Python). Padding/perm are therefore design/novelty features here, not security gains. Note: the repo's C1 padding uses a 16-px border, whereas the paper/deck mention a 1-pixel frame - needs to be reconciled.

@@ -1,0 +1,42 @@
+{
+ "AES-SIV only": {
+  "exact_decrypt": true,
+  "cipher_size": 512,
+  "entropy": 7.999263222386633,
+  "corr": 0.0009500292205300337,
+  "NPCR": 99.60931777954102,
+  "UACI": 33.457293641333486,
+  "nist": 32,
+  "time_s": 0.024129091499998978
+ },
+ "perm + AES-SIV": {
+  "exact_decrypt": true,
+  "cipher_size": 512,
+  "entropy": 7.999297205176733,
+  "corr": 0.0006161031486127248,
+  "NPCR": 99.61589813232422,
+  "UACI": 33.45892132029813,
+  "nist": 32,
+  "time_s": 0.051718776999999605
+ },
+ "C1 padding + AES-SIV": {
+  "exact_decrypt": true,
+  "cipher_size": 544,
+  "entropy": 7.99938444186326,
+  "corr": 0.00039118558838620787,
+  "NPCR": 99.60628311526817,
+  "UACI": 33.459782706064686,
+  "nist": 32,
+  "time_s": 0.5019977205000004
+ },
+ "C1 padding + perm + AES-SIV (full)": {
+  "exact_decrypt": true,
+  "cipher_size": 544,
+  "entropy": 7.999353190737716,
+  "corr": 0.0015125244356342772,
+  "NPCR": 99.61032115051901,
+  "UACI": 33.45166754390986,
+  "nist": 32,
+  "time_s": 0.6438316697500035
+ }
+}
