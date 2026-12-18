@@ -41,3 +41,5 @@ Lena, Baboon, Fruits(peppers-like, centre-cropped), Cameraman, grayscale 512x512
 ## Full pipeline: C1 quantum padding -> C3 key -> sort-perm -> AES-SIV (results/full_pipeline_512.md)
 `src/aqpef_aes_pipeline.py`, `python experiments/full_pipeline_test.py 512`. Lena/Baboon/Fruits/Cameraman 512x512, exact decryption on all, SIV tag verifies integrity.
 All four configs (SIV only, +perm, +padding, +padding+perm) give the same entropy 7.999, NPCR 99.61, UACI 33.46, NIST-lite 32/32. Padding adds +32 px per side (cipher image 544x544, +12.8% data) and ~0.5 s (Bell circuits simulated in Python). Padding/perm are therefore design/novelty features here, not security gains. Note: the repo's C1 padding uses a 16-px border, whereas the paper/deck mention a 1-pixel frame - needs to be reconciled.
+
+
