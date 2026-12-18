@@ -18,3 +18,4 @@ def load_real(size=512):
     from skimage import data
     out['cameraman'] = np.array(Image.fromarray(data.camera()).resize((size, size), Image.LANCZOS), dtype=np.uint8)
     return out
+
