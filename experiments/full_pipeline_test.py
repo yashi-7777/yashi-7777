@@ -31,3 +31,5 @@ os.makedirs('results', exist_ok=True); json.dump(rows, open(f'results/full_pipel
 L = ['| Pipeline | Decrypt exact | Cipher size | Entropy | Corr | NPCR % | UACI % | NIST-lite (of 32) | Time/img s |', '|---|---|---|---|---|---|---|---|---|']
 for k, v in rows.items(): L.append(f"| {k} | {v['exact_decrypt']} | {v['cipher_size']} | {v['entropy']:.4f} | {v['corr']:+.4f} | {v['NPCR']:.2f} | {v['UACI']:.2f} | {v['nist']}/32 | {v['time_s']:.2f} |")
 open(f'results/full_pipeline_{S}.md', 'w').write('\n'.join(L)); print('\n'.join(L))
+
+
